@@ -1,0 +1,59 @@
+# Render Blueprint for the Test Hub API.
+# In Render: New → Blueprint → connect this repository. Render reads this file.
+# Fill every `sync: false` value in the Render dashboard (they are secrets; never commit them).
+services:
+  - type: web
+    name: test-hub-api
+    runtime: node
+    plan: free # $0, zero-cost rule: keep free. Spins down after 15 min idle (~1 min wake).
+    buildCommand: npm install && npm run build -w @testhub/shared && npm run build -w @testhub/api
+    startCommand: npm run start -w @testhub/api
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: REFRESH_TOKEN_SECRET
+        generateValue: true
+      - key: FRONTEND_URL
+        sync: false # e.g. https://testhub.pk (set after Vercel deploy, then redeploy)
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false # remove this env var after first successful boot
+      - key: ADMIN_NAME
+        value: Administrator
+      - key: EMAIL_PROVIDER
+        value: console # change to resend + set RESEND_API_KEY / EMAIL_FROM for real mail
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: AI_PROVIDER
+        value: openai-compatible
+      - key: AI_API_KEY
+        sync: false
+      - key: AI_BASE_URL
+        value: https://generativelanguage.googleapis.com/v1beta/openai # free-tier Gemini; or Groq https://api.groq.com/openai/v1. No key = rule-based, Rs. 0
+      - key: AI_MODEL
+        sync: false # a free-tier model name for the provider above
+      - key: STORAGE_PROVIDER
+        value: local # note: Render free disk is ephemeral; uploads vanish on redeploy (see docs/DEPLOYMENT.md)
+      - key: GOOGLE_CLIENT_ID
+        sync: false # optional Google sign-in; leave empty if unused
+      # JazzCash Rs. 100 guess paper (docs/PAYMENTS-JAZZCASH.md). Fill after merchant approval.
+      - key: JAZZCASH_MERCHANT_ID
+        sync: false
+      - key: JAZZCASH_PASSWORD
+        sync: false
+      - key: JAZZCASH_INTEGRITY_SALT
+        sync: false
+      - key: JAZZCASH_ENV
+        value: sandbox # change to production with live credentials
+      - key: JAZZCASH_RETURN_URL
+        sync: false # https://<api-domain>/api/payments/jazzcash/return
+      - key: API_PUBLIC_URL
+        sync: false # https://<api-domain>

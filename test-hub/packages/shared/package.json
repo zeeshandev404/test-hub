@@ -1,0 +1,1 @@
+{"devDependencies":{"typescript":"^5.8.3"},"main":"dist/index.js","name":"@testhub/shared","private":true,"scripts":{"build":"tsc -p tsconfig.json"},"types":"dist/index.d.ts","version":"1.0.0"}
